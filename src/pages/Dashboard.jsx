@@ -1,0 +1,17 @@
+import { useEffect,useState } from "react";
+import { Laptop,CheckCircle2,Wrench,Users,ClipboardList,ArrowUpRight,Archive } from "lucide-react";
+import { Link } from "react-router-dom";
+import { getAssets,getEmployees,getAssignments,getHealth,getErrorMessage } from "../services/api";
+import StatusBadge from "../components/StatusBadge";import Loading from "../components/Loading";import ErrorMessage from "../components/ErrorMessage";
+export default function Dashboard(){
+ const [assets,setAssets]=useState([]);const [employees,setEmployees]=useState([]);const [assignments,setAssignments]=useState([]);const [health,setHealth]=useState(null);const [loading,setLoading]=useState(true);const [error,setError]=useState("");
+ useEffect(()=>{Promise.all([getAssets({skip:0,limit:100}),getEmployees({skip:0,limit:100}),getAssignments({skip:0,limit:100}),getHealth()]).then(([a,e,s,h])=>{setAssets(a);setEmployees(e);setAssignments(s);setHealth(h);}).catch(err=>setError(getErrorMessage(err,"Could not load dashboard data."))).finally(()=>setLoading(false));},[]);
+ const count=status=>assets.filter(a=>a.status===status).length;const activeAssignments=assignments.filter(a=>!a.returned_at).length;
+ const cards=[{label:"Assets loaded",value:assets.length,icon:Laptop,tone:"blue"},{label:"Available assets",value:count("available"),icon:CheckCircle2,tone:"green"},{label:"Assigned assets",value:count("assigned"),icon:ClipboardList,tone:"purple"},{label:"Under repair",value:count("under_repair"),icon:Wrench,tone:"orange"},{label:"Employees loaded",value:employees.length,icon:Users,tone:"purple"},{label:"Active assignments",value:activeAssignments,icon:ClipboardList,tone:"blue"}];
+ return <><div className="page-heading"><div><p className="eyebrow">OVERVIEW</p><h1>Dashboard</h1><p className="muted">A snapshot of data returned by your existing API endpoints.</p></div><Link to="/assets" className="button button-primary">View assets <ArrowUpRight size={16}/></Link></div>
+ <ErrorMessage message={error}/>{loading?<Loading text="Loading dashboard data..."/>:<><div className="api-health-line"><span className="status-dot"/> API health: {health?.status||"unknown"}</div><div className="stats-grid">{cards.map(card=><div className="stat-card" key={card.label}><div className={`stat-icon ${card.tone}`}><card.icon size={20}/></div><p>{card.label}</p><strong>{card.value}</strong></div>)}</div>
+ <section className="panel"><div className="panel-heading"><div><h2>Recently added assets</h2><p className="muted">Latest records returned by the assets endpoint</p></div><Link to="/assets" className="text-link">View all</Link></div><AssetTable assets={[...assets].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,5)}/></section>
+ <p className="info-note"><Archive size={16}/> Counts reflect at most 100 records per endpoint request. Your backend does not currently expose aggregate dashboard statistics.</p></>}
+ </>;
+}
+function AssetTable({assets}){if(!assets.length)return <div className="empty-state">No assets found.</div>;return <div className="table-wrap"><table><thead><tr><th>Asset</th><th>Category</th><th>Location</th><th>Status</th></tr></thead><tbody>{assets.map(a=><tr key={a.id}><td><Link className="asset-link" to={`/assets/${a.id}`}><strong>{a.name}</strong><span>{a.asset_tag}</span></Link></td><td className="capitalize">{a.category}</td><td>{a.location||"—"}</td><td><StatusBadge status={a.status}/></td></tr>)}</tbody></table></div>;}
