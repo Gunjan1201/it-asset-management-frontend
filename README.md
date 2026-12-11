@@ -2,8 +2,15 @@
 
 A responsive web application built with **React and Vite** for managing IT assets, employees, and asset assignments. The frontend communicates with an existing **FastAPI REST API** and uses JWT authentication to access protected resources.
 
-URL: https://it-asset-management-frontend.netlify.app/
+**Live API:** https://it-asset-management-api-zxv9.onrender.com
 
+**API Documentation:** https://it-asset-management-api-zxv9.onrender.com/docs
+
+**GitHub Repository:** https://github.com/Gunjan1201/it-asset-management
+
+**GitHub Repository:** https://github.com/Gunjan1201/it-asset-management-frontend
+
+**Frontend URL:** https://it-asset-management-frontend.netlify.app/
 ## Overview
 
 The IT Asset Management frontend provides an interface for IT teams to manage company hardware, maintain employee records, track asset assignments, and process asset returns.
